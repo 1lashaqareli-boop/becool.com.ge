@@ -16,26 +16,69 @@
     
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="css/style.css?v=20261119e">
+    <!-- ახალი განლაგების სტილი -->
+    <link rel="stylesheet" href="css/bc-layout.css?v=20261128a">
 
 </head>
 <body class="bg-[#f1f5f9] text-slate-900">
 
-    <nav class="bg-[#0f172a] p-5 text-white sticky top-0 z-50 border-b-4 border-blue-600 shadow-2xl">
-        <div class="container mx-auto flex justify-between items-center">
-                       <div class="flex items-center gap-4">
-                <div class="flex items-center gap-4 cursor-pointer" onclick="location.reload()">
-                    <h1 class="text-2xl font-black italic tracking-tighter uppercase">BECOOL <span class="text-blue-400 font-normal">CMMS</span></h1>
-                </div>
-                <button onclick="demoLogout()" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-slate-600 rounded-xl px-3 py-1.5 hover:text-white hover:border-white transition">გასვლა</button>
-            </div>
-            <div class="flex items-center gap-6 font-bold text-[10px] tracking-widest text-slate-400">
-                <div id="loader" class="hidden flex items-center gap-2 text-blue-400 animate-pulse">
-                    <i data-lucide="refresh-cw" class="w-3 h-3 animate-spin"></i> SYNCING...
-                </div>
-                <span class="hidden md:block border-l border-slate-700 pl-6 uppercase">V3.8 Enterprise Edition</span>
-            </div>
+    <!-- ===== ახალი მარცხენა მენიუ (index-beta) ===== -->
+    <aside id="bc-side" aria-label="მთავარი მენიუ">
+        <div class="bc-head">
+            <div class="bc-brand" role="button" tabindex="0" onclick="bcGo('customers')" onkeydown="if(event.key==='Enter')bcGo('customers')" title="მომხმარებლები">BECOOL <span>CMMS</span></div>
+            <button class="bc-iconbtn" onclick="bcToggleSide()" aria-label="მენიუს დაკეცვა / გაშლა"><i data-lucide="panel-left" style="width:16px;height:16px"></i></button>
         </div>
-    </nav>
+
+        <button class="bc-nv" data-bc="customers" onclick="bcGo('customers')"><i data-lucide="users"></i><span class="bc-lbl">მომხმარებლები</span></button>
+        <div id="bc-ctx" class="bc-ctx" style="display:none" role="button" tabindex="0" onclick="bcGo('card')" onkeydown="if(event.key==='Enter')bcGo('card')" title="მომხმარებლის ბარათი">
+            <div id="bc-ctx-av" class="bc-ctx-av">BC</div>
+            <div class="bc-ctx-txt" style="flex:1;min-width:0"><div id="bc-ctx-name" class="bc-ctx-name">—</div><div style="font-size:11px;color:#64748B">მომხმარებლის ბარათი</div></div>
+            <button class="bc-ctx-x bc-ctx-txt" onclick="event.stopPropagation();bcClearCustomer()" aria-label="მომხმარებლის არჩევის გაუქმება">×</button>
+        </div>
+        <button class="bc-nv" data-bc="overview" onclick="bcGo('overview')"><i data-lucide="layout-dashboard"></i><span class="bc-lbl">მთავარი</span></button>
+        <button class="bc-nv" data-bc="map" onclick="bcGo('map')"><i data-lucide="map"></i><span class="bc-lbl">ლაივ რუკა</span></button>
+        <button class="bc-nv" data-bc="branches" onclick="bcGo('branches')"><i data-lucide="building-2"></i><span class="bc-lbl">ფილიალები</span></button>
+        <div id="bc-bctx" class="bc-ctx bc-bctx" style="display:none" role="button" tabindex="0" onclick="bcOpenBranch()" onkeydown="if(event.key==='Enter')bcOpenBranch()" title="ფილიალის ბარათი">
+            <div id="bc-bctx-av" class="bc-ctx-av">BC</div>
+            <div class="bc-ctx-txt" style="flex:1;min-width:0"><div id="bc-bctx-name" class="bc-ctx-name">—</div><div style="font-size:11px;color:#64748B">ფილიალის ბარათი</div></div>
+            <button class="bc-ctx-x bc-ctx-txt" onclick="event.stopPropagation();bcClearBranch()" aria-label="ფილიალის არჩევის გაუქმება">×</button>
+        </div>
+        <button class="bc-nv" id="bc-sys" data-bc="sysgroup" onclick="bcToggleSys()"><i data-lucide="boxes"></i><span class="bc-lbl">სისტემები და აგრეგატები</span><i data-lucide="chevron-down" class="bc-caret" style="width:14px;height:14px"></i></button>
+        <div class="bc-sub">
+            <button class="bc-nv" data-bc="systems" onclick="bcGo('systems')"><span class="bc-lbl">სისტემები</span></button>
+            <button class="bc-nv" data-bc="nodes" onclick="bcGo('nodes')"><span class="bc-lbl">კვანძები</span></button>
+            <button class="bc-nv" data-bc="assets" onclick="bcGo('assets')"><span class="bc-lbl">აგრეგატები</span></button>
+            <button class="bc-nv" data-bc="components" onclick="bcGo('components')"><span class="bc-lbl">კომპონენტები</span></button>
+            <button class="bc-nv" data-bc="other" onclick="bcGo('other')"><span class="bc-lbl">სხვა</span></button>
+        </div>
+        <button class="bc-nv" data-bc="services" onclick="bcGo('services')"><i data-lucide="wrench"></i><span class="bc-lbl">სერვისები</span></button>
+        <button class="bc-nv" data-bc="iot" onclick="bcGo('iot')"><i data-lucide="activity"></i><span class="bc-lbl">IoT / BMS</span></button>
+        <button class="bc-nv" data-bc="analytics" onclick="bcGo('analytics')"><i data-lucide="bar-chart-3"></i><span class="bc-lbl">ანალიტიკა</span></button>
+        <button class="bc-nv" data-bc="calendar" onclick="bcGo('calendar')"><i data-lucide="calendar-days"></i><span class="bc-lbl">კალენდარი</span></button>
+
+        <div class="bc-pinzone">
+            <div class="bc-pinh"><span>აპინული</span><span id="bc-pin-count">0/5</span></div>
+            <div id="bc-pins"></div>
+        </div>
+
+        <div style="flex:1"></div>
+        <button class="bc-nv" onclick="bcToggleSide()" aria-label="მენიუს დაკეცვა / გაშლა"><i data-lucide="panel-left-close" id="bc-colicon"></i><span class="bc-lbl">დაკეცვა</span></button>
+    </aside>
+
+    <!-- ===== ზედა ვიწრო ზოლი ===== -->
+    <header id="bc-top">
+        <div class="bc-search-wrap"><label class="bc-search"><i data-lucide="search" style="width:16px;height:16px"></i><input id="bc-global-search" aria-label="ძებნა ყველგან" autocomplete="off" placeholder="ძებნა: მომხმარებელი, ფილიალი, აგრეგატი, სერვისი…" oninput="bcSearchInput(this.value)" onfocus="bcSearchInput(this.value)" onkeydown="bcSearchKey(event)"></label><div id="bc-sres" class="bc-sres" role="listbox" style="display:none"></div></div>
+        <div id="loader" class="hidden flex items-center gap-2 text-blue-500 animate-pulse text-[11px] font-bold">
+            <i data-lucide="refresh-cw" class="w-3 h-3 animate-spin"></i> SYNCING...
+        </div>
+        <div style="flex:1"></div>
+        <button class="bc-topbtn" aria-label="შეტყობინებები" title="შეტყობინებები — მალე"><i data-lucide="bell" style="width:18px;height:18px"></i></button>
+        <div class="bc-avatar" title="მომხმარებლის სურათი — მალე" aria-hidden="true"><i data-lucide="user" style="width:16px;height:16px"></i></div>
+        <button class="bc-topbtn out" onclick="demoLogout()" aria-label="სისტემიდან გასვლა"><i data-lucide="log-out" style="width:15px;height:15px"></i>გასვლა</button>
+    </header>
+
+    <!-- ===== მეორე ვიწრო ზოლი: გზა ===== -->
+    <div id="bc-crumbs" aria-label="გზა"></div>
 
     <!--
       მთავარი კონტეინერი, სადაც მთელი აპლიკაციის შიგთავსი თავსდება
@@ -47,16 +90,30 @@
         <!-- ############################################################# -->
         <div id="customer-view" class="view-section active">
             <!-- სექციის სათაური და "მომხმარებლის დამატება" ღილაკი -->
-            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
-                <div>
-                    <h2 class="text-5xl font-black text-slate-900 tracking-tighter italic">მომხმარებლები</h2>
-                    <p class="text-slate-500 font-bold mt-2 uppercase text-[10px] tracking-[0.2em] border-l-4 border-blue-600 pl-3">HVAC/R Industrial Asset Management</p>
-                </div>
-                <button onclick="openCustomerModal()" class="bg-blue-600 text-white px-10 py-5 rounded-[2rem] font-black shadow-2xl shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all flex items-center gap-2">
-                    <i data-lucide="user-plus" class="w-5 h-5"></i> მომხმარებლის დამატება
-                </button>
+            <!-- სათაური + ხელსაწყოები (index-beta) -->
+            <div class="bc-page-h">
+                <h2>მომხმარებლები <span id="bc-cust-count" class="bc-count"></span></h2>
+                <button class="bc-addbtn" onclick="openCustomerModal()"><i data-lucide="user-plus" style="width:16px;height:16px"></i> მომხმარებლის დამატება</button>
             </div>
-            <!-- მომხმარებლების სია (ეს div ივსება მონაცემებით api.js-დან) -->
+            <div class="bc-toolbar">
+                <input id="bc-cust-q" type="search" placeholder="ძებნა: სახელი, ს/კ, მისამართი…" oninput="bcApplyCustomers()" style="flex:1;min-width:200px;max-width:360px">
+                <select id="bc-cust-filter" onchange="bcApplyCustomers()" aria-label="ფილტრი">
+                    <option value="all">ყველა</option>
+                    <option value="Company">იურიდიული პირი</option>
+                    <option value="Person">ფიზიკური პირი</option>
+                    <option value="pinned">მხოლოდ აპინული</option>
+                </select>
+                <select id="bc-cust-sort" onchange="bcApplyCustomers()" aria-label="სორტირება">
+                    <option value="name_asc">სახელი A→Z</option>
+                    <option value="name_desc">სახელი Z→A</option>
+                    <option value="new">ახალი დამატებული</option>
+                    <option value="old">ძველი დამატებული</option>
+                </select>
+                <div class="bc-seg" role="group" aria-label="ხედი">
+                    <button id="bc-cust-cards" onclick="bcCustView('cards')" aria-label="ბარათები"><i data-lucide="layout-grid"></i></button>
+                    <button id="bc-cust-rows" onclick="bcCustView('rows')" aria-label="სტრიქონები"><i data-lucide="list"></i></button>
+                </div>
+            </div>
             <div id="customers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 pb-20"></div>
         </div>
 
@@ -75,7 +132,7 @@
     <!-- ============================================================
          კლიენტის ინფო ბარათი
          ============================================================ -->
-    <div class="bg-white border border-slate-200 rounded-[1.5rem] mb-6 overflow-hidden shadow-sm">
+    <div id="bc-cust-card" class="bg-white border border-slate-200 rounded-[1.5rem] mb-6 overflow-hidden shadow-sm">
 
         <!-- სათაური + ღილაკები -->
         <div class="flex gap-0">
@@ -276,6 +333,10 @@
         <div class="bg-white border border-slate-200 rounded-[1.5rem] p-5 shadow-sm">
             <div class="flex justify-between items-center mb-4">
                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">ყველა ფილიალი</p>
+                <div class="bc-seg" role="group" aria-label="ფილიალების ხედი" style="margin-left:auto;margin-right:8px">
+                    <button id="bc-br-grid" onclick="bcBranchView('grid')" aria-label="ოთხკუთხედი ბარათები"><i data-lucide="layout-grid"></i></button>
+                    <button id="bc-br-rows" onclick="bcBranchView('rows')" aria-label="სტრიქონები"><i data-lucide="list"></i></button>
+                </div>
                 <button onclick="openBranchModal()"
                     class="text-xs font-bold text-blue-600 border border-blue-200 px-4 py-1.5 rounded-xl hover:bg-blue-50 transition">
                     + ახალი ფილიალი
@@ -369,6 +430,58 @@
           </div>
         </div>
       </div>
+    <!-- ამინდის ზოლი -->
+    <div id="bdc-weather-strip" class="flex border-t border-slate-100 overflow-x-auto">
+      <div id="bdc-w-loading" class="px-5 py-2 text-xs text-slate-400 flex items-center gap-2">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        ამინდი იტვირთება...
+      </div>
+      <div id="bdc-w-data" class="hidden flex w-full">
+        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
+          <div class="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center mb-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          </div>
+          <div id="bdc-w-temp" class="text-sm font-bold text-slate-900">—°C</div>
+          <div class="text-[9px] text-slate-400">ტემპ.</div>
+        </div>
+        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
+          <div class="w-6 h-6 rounded-md bg-blue-50 flex items-center justify-center mb-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 2v20"/><path d="M12 2C8.13 2 5 6.48 5 12s3.13 10 7 10"/><path d="M12 2c3.87 0 7 4.48 7 10s-3.13 10-7 10"/></svg>
+          </div>
+          <div id="bdc-w-hum" class="text-sm font-bold text-slate-900">—%</div>
+          <div class="text-[9px] text-slate-400">ტენიანობა</div>
+        </div>
+        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
+          <div class="w-6 h-6 rounded-md bg-teal-50 flex items-center justify-center mb-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+          </div>
+          <div id="bdc-w-wind" class="text-sm font-bold text-slate-900">— m/s</div>
+          <div class="text-[9px] text-slate-400">ქარი</div>
+        </div>
+        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
+          <div class="w-6 h-6 rounded-md bg-green-50 flex items-center justify-center mb-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+          </div>
+          <div id="bdc-w-air" class="text-sm font-bold text-slate-900">—</div>
+          <div class="text-[9px] text-slate-400">ჰაერი</div>
+        </div>
+        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
+          <div class="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center mb-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          </div>
+          <div id="bdc-w-feels" class="text-sm font-bold text-slate-900">—°C</div>
+          <div class="text-[9px] text-slate-400">შეგრძ.</div>
+        </div>
+        <div class="flex-1 flex flex-col items-center px-3 py-2 min-w-[70px]">
+          <div class="w-6 h-6 rounded-md bg-slate-50 flex items-center justify-center mb-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg>
+          </div>
+          <div id="bdc-w-vis" class="text-sm font-bold text-slate-900">— km</div>
+          <div class="text-[9px] text-slate-400">ხილვ.</div>
+        </div>
+      </div>
+      <div id="bdc-w-error" class="hidden px-5 py-2 text-xs text-slate-300 italic">ამინდი მიუწვდომელია</div>
+    </div>
       <div class="flex items-center gap-2 flex-shrink-0">
         <button onclick="openBranchModal(activeBranch)"
           class="w-8 h-8 border border-slate-200 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-50 hover:text-slate-700 transition">
@@ -435,58 +548,6 @@
       </div>
     </div>
 
-    <!-- ამინდის ზოლი -->
-    <div id="bdc-weather-strip" class="flex border-t border-slate-100 overflow-x-auto">
-      <div id="bdc-w-loading" class="px-5 py-2 text-xs text-slate-400 flex items-center gap-2">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-        ამინდი იტვირთება...
-      </div>
-      <div id="bdc-w-data" class="hidden flex w-full">
-        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
-          <div class="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center mb-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-          </div>
-          <div id="bdc-w-temp" class="text-sm font-bold text-slate-900">—°C</div>
-          <div class="text-[9px] text-slate-400">ტემპ.</div>
-        </div>
-        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
-          <div class="w-6 h-6 rounded-md bg-blue-50 flex items-center justify-center mb-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M12 2v20"/><path d="M12 2C8.13 2 5 6.48 5 12s3.13 10 7 10"/><path d="M12 2c3.87 0 7 4.48 7 10s-3.13 10-7 10"/></svg>
-          </div>
-          <div id="bdc-w-hum" class="text-sm font-bold text-slate-900">—%</div>
-          <div class="text-[9px] text-slate-400">ტენიანობა</div>
-        </div>
-        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
-          <div class="w-6 h-6 rounded-md bg-teal-50 flex items-center justify-center mb-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
-          </div>
-          <div id="bdc-w-wind" class="text-sm font-bold text-slate-900">— m/s</div>
-          <div class="text-[9px] text-slate-400">ქარი</div>
-        </div>
-        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
-          <div class="w-6 h-6 rounded-md bg-green-50 flex items-center justify-center mb-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
-          </div>
-          <div id="bdc-w-air" class="text-sm font-bold text-slate-900">—</div>
-          <div class="text-[9px] text-slate-400">ჰაერი</div>
-        </div>
-        <div class="flex-1 flex flex-col items-center px-3 py-2 border-r border-slate-100 min-w-[70px]">
-          <div class="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center mb-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
-          </div>
-          <div id="bdc-w-feels" class="text-sm font-bold text-slate-900">—°C</div>
-          <div class="text-[9px] text-slate-400">შეგრძ.</div>
-        </div>
-        <div class="flex-1 flex flex-col items-center px-3 py-2 min-w-[70px]">
-          <div class="w-6 h-6 rounded-md bg-slate-50 flex items-center justify-center mb-1">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg>
-          </div>
-          <div id="bdc-w-vis" class="text-sm font-bold text-slate-900">— km</div>
-          <div class="text-[9px] text-slate-400">ხილვ.</div>
-        </div>
-      </div>
-      <div id="bdc-w-error" class="hidden px-5 py-2 text-xs text-slate-300 italic">ამინდი მიუწვდომელია</div>
-    </div>
   </div>
 
   <!-- ── HORIZONTAL NAV ── -->
@@ -609,6 +670,38 @@
         <!-- ######################################################## -->
         <!-- #################### აგრეგატების სექცია #################### -->
         <!-- ######################################################## -->
+        <!-- ===== ახალი გვერდები (index-beta): „მალე“ და კალენდარი ===== -->
+        <div id="bc-soon-view" class="view-section">
+            <div class="bc-page-h"><h2 id="bc-soon-title">—</h2></div>
+            <div class="bc-soonbox">
+                <div style="font-size:16px;font-weight:600;color:#334155">ეს გვერდი ჯერ არ შექმნილა</div>
+                <div style="font-size:13px">მენიუში უკვე ჩანს, შიგთავსი შემდეგ ეტაპზე დაემატება.</div>
+            </div>
+        </div>
+        <!-- v3: მომხმარებლის გაერთიანებული გვერდი (ყველა ფილიალი ერთად) -->
+        <div id="bc-agg-view" class="view-section">
+            <div class="bc-page-h"><h2><span id="bc-agg-title">—</span> <span id="bc-agg-count" class="bc-count"></span></h2></div>
+            <div class="bc-toolbar">
+                <input id="bc-agg-q" aria-label="ძებნა" placeholder="ძებნა: სახელი, ტიპი…" oninput="bcAggRender()" style="flex:1 1 240px;max-width:360px">
+                <select id="bc-agg-branch" aria-label="ფილიალი" onchange="bcAggRender()"><option value="">ყველა ფილიალი</option></select>
+            </div>
+            <div id="bc-agg-note" class="bc-agg-note" style="display:none"></div>
+            <div id="bc-agg-body" class="bc-agg-box"></div>
+        </div>
+        <div id="bc-calendar-view" class="view-section">
+            <div class="bc-page-h">
+                <h2 id="bc-cal-title">კალენდარი</h2>
+                <button class="bc-topbtn out" onclick="bcCalMove(-1)" aria-label="წინა თვე"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button>
+                <button class="bc-topbtn out" onclick="bcCalMove(0)">დღეს</button>
+                <button class="bc-topbtn out" onclick="bcCalMove(1)" aria-label="შემდეგი თვე"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+                <button class="bc-topbtn out" disabled title="ინტეგრაცია შემდეგ ეტაპზე" style="opacity:.6">Google Calendar · მალე</button>
+                <button class="bc-topbtn out" disabled title="ინტეგრაცია შემდეგ ეტაპზე" style="opacity:.6">Outlook · მალე</button>
+            </div>
+            <div class="bc-cal">
+                <div class="bc-cal-grid bc-cal-wd" style="border-bottom:1px solid #E2E7ED"><div>ორშ</div><div>სამ</div><div>ოთხ</div><div>ხუთ</div><div>პარ</div><div>შაბ</div><div>კვი</div></div>
+                <div class="bc-cal-grid" id="bc-cal-grid"></div>
+            </div>
+        </div>
         <div id="asset-view" class="view-section"></div>
 
         <!-- ############################################################# -->
@@ -1314,7 +1407,7 @@
                 <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1 block">კატეგორია (CATEGORY)</label>
                 <select id="a-category" class="input-card">
                     <option value="AC">AC</option>
-                    <option value="Refrigeration">Refrigeration</optio>
+                    <option value="Refrigeration">Refrigeration</option>
                     <option value="Energy">Energy</option>
                     <option value="Other">Other</option>
                 </select>
@@ -1436,9 +1529,12 @@
 <script src="js/branch_dashboard.js?v=20261119e"></script>
 <script src="js/iot_bms.js?v=20261119e"></script>
 <script src="js/asset_view.js?v=20261119e"></script>
+<script src="js/iot_ac_test.js?v=20261126e"></script>
 <script src="js/live_status.js?v=20261119e"></script>
 <script src="js/weather_analytics.js?v=20261119e"></script>
-<script src="js/ui.js?v=20261119e"></script>
+<script src="js/ui.js?v=20261128a"></script>
 <script src="js/app.js?v=20261119e"></script>
+<!-- ახალი განლაგების სკრიპტი (ყველა სხვა სკრიპტის შემდეგ) -->
+<script src="js/bc-layout.js?v=20261128a"></script>
 </body>
 </html>
