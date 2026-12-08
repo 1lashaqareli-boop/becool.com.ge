@@ -157,6 +157,72 @@ function openCustomerModal(c = null) {
    ფილიალის დამატება / რედაქტირების მოდალის გახსნა.
    b = ფილიალის ობიექტი (null თუ ახალია)
    ============================================================ */
+function openBranchModal(b = null) {
+    document.getElementById('b-modal-title').innerText = b ? 'ფილიალის რედაქტირება' : 'ფილიალის დამატება';
+    document.getElementById('b-id').value  = b ? b.id         : '';
+    document.getElementById('b-url').value = b ? (b.image_url || '') : '';
+
+    /* სექცია 1 */
+    document.getElementById('b-name').value     = b ? (b.name             || '') : '';
+    document.getElementById('b-active').value   = b ? b.is_active.toString()     : 'true';
+    document.getElementById('b-type').value     = b ? (b.branch_type      || 'Commercial') : 'Commercial';
+    document.getElementById('b-building').value = b ? (b.building_type    || '') : '';
+    document.getElementById('b-priority').value = b ? (b.service_priority || 'Standard')   : 'Standard';
+
+    /* სექცია 2: მდებარეობა */
+    document.getElementById('b-address').value    = b ? (b.address    || '') : '';
+    document.getElementById('b-lat').value        = b ? (b.lat        || '') : '';
+    document.getElementById('b-lng').value        = b ? (b.lng        || '') : '';
+    document.getElementById('b-floor-zone').value = b ? (b.floor_zone || 'Ground') : 'Ground';
+
+    /* სექცია 3: ტექნიკური */
+    document.getElementById('b-power').value  = b ? (b.power_supply_type  || '') : '';
+    document.getElementById('b-refrig').value = b ? (b.refrigeration_type || '') : '';
+    document.getElementById('b-sqm').value    = b ? (b.square_meters      || '') : '';
+    document.getElementById('b-year').value   = b ? (b.year_built         || '') : '';
+    document.getElementById('b-hours').value  = b ? (b.working_hours      || '') : '';
+    document.getElementById('b-access').value = b ? (b.access_code        || '') : '';
+    document.getElementById('b-parking').value= b ? (b.parking_details    || '') : '';
+
+    /* სექცია 4: კონტაქტები */
+    document.getElementById('b-pers').value          = b ? (b.contact_person     || '') : '';
+    document.getElementById('b-phon').value          = b ? (b.contact_phone      || '') : '';
+    document.getElementById('b-emerg-contact').value = b ? (b.emergency_contact  || '') : '';
+    document.getElementById('b-emerg-phone').value   = b ? (b.emergency_phone    || '') : '';
+    document.getElementById('b-after-contact').value = b ? (b.after_hours_contact|| '') : '';
+    document.getElementById('b-after-phone').value   = b ? (b.after_hours_phone  || '') : '';
+
+    /* სექცია 5: ხელშეკრულება */
+    document.getElementById('b-freq').value           = b ? (b.service_frequency  || 'Quarterly') : 'Quarterly';
+    document.getElementById('b-contract-type').value  = b ? (b.contract_type      || 'Full')      : 'Full';
+    document.getElementById('b-sla').value            = b ? String(b.sla_response_hours || 4)      : '4';
+    document.getElementById('b-contract-start').value = b ? (b.contract_start     || '') : '';
+    document.getElementById('b-contract-end').value   = b ? (b.contract_end       || '') : '';
+
+    /* სექცია 6 */
+    document.getElementById('b-notes').value = b ? (b.notes || '') : '';
+
+    /* ფოტო */
+    const prev = document.getElementById('b-prev');
+    if (b && b.image_url) {
+        prev.src = b.image_url;
+        prev.classList.remove('hidden');
+        document.getElementById('b-placeholder').classList.add('hidden');
+    } else {
+        prev.classList.add('hidden');
+        document.getElementById('b-placeholder').classList.remove('hidden');
+    }
+
+    document.getElementById('b-modal').classList.add('active');
+    initMap(b ? b.lat : 41.7151, b ? b.lng : 44.8271);
+}
+
+
+/* ============================================================
+   openAssetModal(a)
+   აგრეგატის დამატება / რედაქტირების მოდალის გახსნა.
+   a = აგრეგატის ობიექტი (null თუ ახალია)
+   ============================================================ */
 function openAssetModal(a = null) {
     /* a.id არსებობს → რედაქტირება; სხვა შემთხვევაში → ახალი აგრეგატი.
        a შეიძლება იყოს მხოლოდ { asset_type: 'Split' } — წინასწარ არჩეული ტიპი */
