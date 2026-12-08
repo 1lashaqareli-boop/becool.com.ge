@@ -712,7 +712,7 @@ async function saveServiceLog() {
         asset_id:                        activeAsset.id,
         branch_id:                       activeBranch.id,
         technician_name:                 document.getElementById('sl-tech').value,
-        service_date:                    document.getElementById('sl-date').value ? new Date(document.getElementById('sl-date').value).toISOString() : nul,
+        service_date:                    document.getElementById('sl-date').value ? new Date(document.getElementById('sl-date').value).toISOString() : null,
         service_type:                    document.getElementById('sl-type').value,
         job_description:                 document.getElementById('sl-desc').value,
         suction_pressure:                parseFloat(document.getElementById('sl-suction-p').value) || null,
